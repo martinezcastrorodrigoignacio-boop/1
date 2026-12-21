@@ -1,0 +1,773 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0f172a">
+  <link rel="manifest" href="manifest.json">
+  <title>IELTS Master Academy 7.0 · A1 a C1</title>
+  <style>
+    :root { --primary: #0f172a; --brand: #1d4ed8; --accent: #2563eb; --bg: #f1f5f9; --text: #0f172a; --ok: #15803d; --bad: #b91c1c; --warn: #b45309; }
+    * { box-sizing: border-box; }
+    body { font-family: system-ui, -apple-system, sans-serif; margin: 0; background: var(--bg); color: var(--text); }
+    header { background: linear-gradient(135deg, #0f172a, #1e3a8a); color: #fff; padding: 14px; text-align: center; }
+    main { padding: 12px; max-width: 560px; margin: auto; padding-bottom: 56px; }
+    .card { background: #fff; border-radius: 14px; padding: 18px; margin-bottom: 14px; box-shadow: 0 2px 6px rgba(0,0,0,.07); }
+    button { font-size: 14.5px; font-weight: 600; border: 0; border-radius: 10px; padding: 11px 12px; background: var(--accent); color: #fff; width: 100%; margin-top: 8px; cursor: pointer; }
+    button:active { opacity: 0.85; }
+    button.sec { background: #475569; }
+    button.warn { background: #d97706; }
+    button.okbtn { background: #16a34a; }
+    button.mic { background: #dc2626; border-radius: 50%; width: 72px; height: 72px; margin: 12px auto; display: block; font-size: 26px; box-shadow: 0 4px 12px rgba(220,38,38,.35); }
+    .lvl-bar { display: grid; grid-template-columns: repeat(5, 1fr); gap: 5px; margin-bottom: 10px; }
+    .lvl-bar button { margin: 0; padding: 8px 2px; font-size: 13px; background: #cbd5e1; color: #1e293b; border-radius: 8px; }
+    .lvl-bar button.active { background: #0f172a; color: #fff; }
+    .tabs { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; margin-bottom: 12px; }
+    .tabs button { margin: 0; font-size: 12px; padding: 9px 2px; background: #e2e8f0; color: #1e293b; border-radius: 8px; }
+    .tabs button.active { background: var(--brand); color: #fff; }
+    select, textarea, input[type="text"] { width: 100%; padding: 10px; border-radius: 8px; border: 1px solid #cbd5e1; font-size: 15px; margin-bottom: 10px; background: #fff; font-family: inherit; }
+    .big { font-size: 20px; font-weight: 700; margin: 10px 0; line-height: 1.35; }
+    .word { display: inline-block; padding: 3px 6px; border-radius: 6px; margin: 2px; font-size: 15.5px; }
+    .ok { background: #dcfce7; color: var(--ok); }
+    .bad { background: #fee2e2; color: var(--bad); }
+    .muted { color: #475569; font-size: 13.5px; line-height: 1.45; }
+    .cue-box { background: #f8fafc; border-left: 4px solid var(--accent); padding: 12px; border-radius: 6px; margin: 10px 0; }
+    .passage-box { background: #f8fafc; border: 1px solid #e2e8f0; padding: 14px; border-radius: 10px; font-size: 14.5px; line-height: 1.6; max-height: 240px; overflow-y: auto; margin-bottom: 12px; }
+    .timer-display { font-size: 32px; font-weight: 800; text-align: center; font-variant-numeric: tabular-nums; margin: 6px 0; color: var(--primary); }
+    .badge { display: inline-block; background: #dbeafe; color: #1e40af; font-size: 11.5px; font-weight: 700; padding: 3px 9px; border-radius: 99px; }
+    .live-pill { display: inline-block; background: #dcfce7; color: #15803d; font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 99px; }
+    .opt-btn { text-align: left; background: #f8fafc; color: #0f172a; border: 1px solid #cbd5e1; font-weight: 500; margin-top: 7px; }
+    .opt-btn.correct { background: #dcfce7; border-color: #16a34a; color: #14532d; }
+    .opt-btn.wrong { background: #fee2e2; border-color: #dc2626; color: #7f1d1d; }
+    .subtabs { display: flex; gap: 4px; margin-bottom: 12px; }
+    .subtabs button { margin: 0; padding: 8px 3px; font-size: 12px; background: #e2e8f0; color: #334155; }
+    .subtabs button.active { background: var(--accent); color: #fff; }
+    .prog-track { background: #e2e8f0; border-radius: 99px; height: 9px; overflow: hidden; margin: 5px 0 12px; }
+    .prog-fill { background: #16a34a; height: 100%; transition: width .3s; }
+    .rubric-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin-top: 10px; }
+    .rubric-item { background: #f8fafc; border: 1px solid #e2e8f0; padding: 10px; border-radius: 8px; font-size: 13px; }
+  </style>
+</head>
+<body>
+
+<header>
+  <div style="font-weight:800;font-size:17px;letter-spacing:.3px">IELTS Master Academy 7.0 · A1 ➔ C1</div>
+  <div id="countdown" class="muted" style="color:#bfdbfe;margin-top:3px"></div>
+</header>
+
+<main>
+  <div class="lvl-bar">
+    <button id="lvl-A1" onclick="setLevel('A1')">A1</button>
+    <button id="lvl-A2" onclick="setLevel('A2')">A2</button>
+    <button id="lvl-B1" onclick="setLevel('B1')">B1</button>
+    <button id="lvl-B2" onclick="setLevel('B2')">B2</button>
+    <button id="lvl-C1" onclick="setLevel('C1')">C1</button>
+  </div>
+
+  <div class="tabs">
+    <button id="tab-vocab" onclick="show('vocab')">1. Léxico</button>
+    <button id="tab-quiz" onclick="show('quiz')">2. Gramática</button>
+    <button id="tab-listen" onclick="show('listen')">3. Listening</button>
+    <button id="tab-read" onclick="show('read')">4. Reading</button>
+    <button id="tab-speak" onclick="show('speak')">5. Speaking</button>
+    <button id="tab-writing" onclick="show('writing')">6. Writing</button>
+    <button id="tab-mock" onclick="show('mock')">7. Simulacro</button>
+    <button id="tab-progress" onclick="show('progress')">8. Progreso</button>
+  </div>
+
+  <!-- 1. LÉXICO + DICCIONARIO EN VIVO -->
+  <section id="vocab" class="card">
+    <div id="lvlBanner" class="cue-box" style="margin-top:0;font-size:13px"></div>
+    <select id="vcat" onchange="lastVocab=null; nextCard()">
+      <option value="all">Todo el nivel seleccionado</option>
+      <option value="verb">Verbos Esenciales (Infinitivo · Pasado · Participio)</option>
+      <option value="phrasal">Phrasal Verbs del Nivel</option>
+      <option value="vocab">Conectores y Vocabulario Académico</option>
+    </select>
+    <div style="display:flex;justify-content:space-between;align-items:center">
+      <span id="vbadge" class="badge"></span>
+      <span id="vstats" class="muted" style="font-size:12px"></span>
+    </div>
+    <div class="big" id="vp"></div>
+    <div id="vm" class="muted" style="margin-bottom:10px"></div>
+    <button id="vflip" onclick="flip()">Ver significado, formas y ejemplo</button>
+    <div id="vans" hidden>
+      <div style="display:flex;gap:8px">
+        <button class="okbtn" onclick="rate(true)">✅ Dominado</button>
+        <button class="sec" onclick="rate(false)">🔄 Repasar</button>
+      </div>
+    </div>
+    <hr style="border:0;border-top:1px solid #e2e8f0;margin:14px 0">
+    <div style="font-size:13px;font-weight:700;margin-bottom:6px">🌐 Diccionario IELTS en Vivo (busca y guarda en tu mazo):</div>
+    <div style="display:flex;gap:6px">
+      <input type="text" id="liveWordInput" placeholder="Ej: mitigate, carry out, ubiquitous..." style="margin:0">
+      <button style="width:auto;margin:0;padding:0 14px" onclick="lookupLiveWord()">Buscar</button>
+    </div>
+    <div id="liveWordResult" class="muted" style="margin-top:8px"></div>
+  </section>
+
+  <!-- 2. GRAMÁTICA Y PHRASAL VERBS -->
+  <section id="quiz" class="card" hidden>
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
+      <span id="qbadge" class="badge"></span>
+      <span id="qscore" class="muted" style="font-weight:700"></span>
+    </div>
+    <p class="muted" style="margin:4px 0">Completa con el verbo o phrasal verb adecuado:</p>
+    <div class="big" id="qq" style="font-size:18px"></div>
+    <div id="qopts"></div>
+    <div id="qfb" class="muted" style="margin-top:10px"></div>
+    <button id="qnext" class="sec" onclick="nextQuiz()" hidden>Siguiente ejercicio ➔</button>
+  </section>
+
+  <!-- 3. LISTENING (MONÓLOGOS + DIÁLOGOS MULTI-HABLANTE) -->
+  <section id="listen" class="card" hidden>
+    <div class="subtabs">
+      <button id="lt-mono" class="active" onclick="showListenSub('mono')">Audio Individual</button>
+      <button id="lt-dlg" onclick="showListenSub('dlg')">Diálogo 2 Voces (Sec. 1 y 3)</button>
+    </div>
+    <label class="muted" for="lAccent">Acento oficial:</label>
+    <select id="lAccent">
+      <option value="en-AU">🇦🇺 Australiano (AU)</option>
+      <option value="en-GB">🇬🇧 Británico (UK)</option>
+      <option value="en-US">🇺🇸 Americano (US)</option>
+    </select>
+
+    <div id="lsub-mono">
+      <div style="display:flex;gap:8px">
+        <button onclick="playListening(1.0)">🔊 Normal</button>
+        <button class="sec" onclick="playListening(0.75)">🐢 Lento (0.75x)</button>
+      </div>
+      <div class="cue-box" id="lQuestion" style="font-weight:600;margin-top:12px"></div>
+      <div id="lOpts"></div>
+      <div id="lFeedback" class="muted" style="margin-top:8px"></div>
+      <button class="sec" onclick="nextListening()" style="margin-top:10px">Siguiente audio ➔</button>
+    </div>
+
+    <div id="lsub-dlg" hidden>
+      <span class="badge" id="dlgTitle"></span>
+      <button onclick="playMultiDialogue(dlgIdx, document.getElementById('lAccent').value)">🔊 Reproducir Diálogo Completo</button>
+      <div class="cue-box" id="dlgQ" style="font-weight:600;margin-top:10px"></div>
+      <div id="dlgOpts"></div>
+      <div id="dlgFb" class="muted" style="margin-top:8px"></div>
+      <button class="sec" onclick="nextDialogue()">Siguiente diálogo ➔</button>
+    </div>
+  </section>
+
+  <!-- 4. READING ACADEMIC + LECTURAS EN VIVO -->
+  <section id="read" class="card" hidden>
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
+      <span class="badge">IELTS Reading · Comprensión Lectora</span>
+      <span id="rStats" class="muted" style="font-weight:700"></span>
+    </div>
+    <div class="passage-box" id="rPassage"></div>
+    <div class="big" id="rQ" style="font-size:16.5px"></div>
+    <div id="rOpts"></div>
+    <div id="rFb" class="muted" style="margin-top:8px"></div>
+    <div style="display:flex;gap:8px;margin-top:10px">
+      <button class="sec" onclick="nextReading()">Siguiente lectura ➔</button>
+      <button onclick="fetchLiveAcademicArticle()">🌐 Artículo en vivo</button>
+    </div>
+  </section>
+
+  <!-- 5. SPEAKING -->
+  <section id="speak" class="card" hidden>
+    <div class="subtabs">
+      <button id="st-shadow" class="active" onclick="showSpeakSub('shadow')">Shadowing</button>
+      <button id="st-p1" onclick="showSpeakSub('p1')">Part 1</button>
+      <button id="st-p2" onclick="showSpeakSub('p2')">Part 2</button>
+      <button id="st-p3" onclick="showSpeakSub('p3')">Part 3</button>
+    </div>
+    <label class="muted" for="accent">Acento de voz:</label>
+    <select id="accent">
+      <option value="en-AU">🇦🇺 Australiano (AU)</option>
+      <option value="en-GB">🇬🇧 Británico (UK)</option>
+      <option value="en-US">🇺🇸 Americano (US)</option>
+    </select>
+
+    <div id="sub-shadow">
+      <p class="muted">Escucha el modelo, repite en voz alta y evalúa tu pronunciación:</p>
+      <div class="big" id="sp" style="font-size:18.5px"></div>
+      <button class="sec" onclick="speakText(currentSent())">🔊 Escuchar modelo</button>
+      <button class="mic" id="micBtn" onclick="listen()">🎤</button>
+      <div id="mstat" class="muted" style="text-align:center"></div>
+      <div id="res"></div>
+      <button class="sec" onclick="sentNext()">Siguiente frase ➔</button>
+    </div>
+
+    <div id="sub-p1" hidden>
+      <span class="badge">Speaking Part 1 · Entrevista (4–5 min)</span>
+      <div class="big" id="p1Q" style="font-size:18.5px"></div>
+      <button class="sec" onclick="speakText(PART1[p1i].q)">🔊 Escuchar examinador</button>
+      <div class="cue-box" id="p1Tip"></div>
+      <button onclick="nextP1()">Siguiente pregunta Part 1 ➔</button>
+    </div>
+
+    <div id="sub-p2" hidden>
+      <span class="badge">Speaking Part 2 · Cue Card (1 min prep + 2 min habla)</span>
+      <div class="cue-box" id="cueCard"></div>
+      <div id="p2Phase" class="muted" style="text-align:center;font-weight:600">Fase 1: Preparación (1 min)</div>
+      <div class="timer-display" id="p2Timer">01:00</div>
+      <div style="display:flex;gap:8px">
+        <button onclick="startPart2Prep()">▶ 1 min prep</button>
+        <button class="warn" onclick="startPart2Talk()">🎙️ Hablar 2 min</button>
+      </div>
+      <button class="sec" onclick="nextCue()">Otra tarjeta Part 2 ➔</button>
+    </div>
+
+    <div id="sub-p3" hidden>
+      <span class="badge">Speaking Part 3 · Discusión Abstracta (4–5 min)</span>
+      <div class="big" id="p3Q" style="font-size:18.5px"></div>
+      <button class="sec" onclick="speakText(PART3[p3i].q)">🔊 Escuchar examinador</button>
+      <div class="cue-box" id="p3Tip"></div>
+      <button onclick="nextP3()">Siguiente pregunta Part 3 ➔</button>
+    </div>
+  </section>
+
+  <!-- 6. WRITING CON CORRECTOR GRAMATICAL PRO + BAND SCORE -->
+  <section id="writing" class="card" hidden>
+    <div style="display:flex;justify-content:space-between;align-items:center">
+      <span id="wBadge" class="badge"></span>
+      <span id="wTimer" style="font-weight:800;color:var(--primary)">40:00</span>
+    </div>
+    <div class="cue-box" id="wPrompt" style="font-size:14.5px;font-weight:600"></div>
+    <div style="display:flex;gap:8px;margin-bottom:8px">
+      <button class="sec" style="margin:0;padding:8px;font-size:13px" onclick="startWTimer()">▶ Temporizador</button>
+      <button class="sec" style="margin:0;padding:8px;font-size:13px" onclick="nextWPrompt()">Otro tema ➔</button>
+    </div>
+    <textarea id="wText" rows="9" placeholder="Escribe tu respuesta aquí..." oninput="countWords()"></textarea>
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
+      <span id="wCount" class="muted" style="font-weight:700">Palabras: 0</span>
+      <span id="wPara" class="muted">Párrafos: 0</span>
+    </div>
+    <div style="display:flex;gap:8px">
+      <button class="okbtn" onclick="evaluateEssay()">📊 Evaluar Band Score + Gramática</button>
+      <button class="sec" onclick="copyEssay()">📋 Copiar</button>
+    </div>
+    <div id="wEvalResult" style="margin-top:12px"></div>
+  </section>
+
+  <!-- 7. SIMULACRO OFICIAL GLOBAL + RETOS EN VIVO -->
+  <section id="mock" class="card" hidden>
+    <div style="display:flex;justify-content:space-between;align-items:center">
+      <span class="badge">Simulacro Global IELTS (4 Secciones)</span>
+      <span class="live-pill">● Cálculo Oficial</span>
+    </div>
+    <p class="muted" style="margin-top:8px">Calcula tu <b>Overall Band Score oficial (0.0 a 9.0)</b> combinando tus resultados reales en Listening, Reading, Writing y Speaking:</p>
+    <div id="mockSummary"></div>
+    <button class="okbtn" onclick="calculateOfficialBand()">🏆 Calcular mi Band Score Oficial</button>
+    <div id="mockResult" style="margin-top:10px"></div>
+    <hr style="border:0;border-top:1px solid #e2e8f0;margin:14px 0">
+    <button class="warn" onclick="fetchLiveWordChallenge()">⚡ Reto de Parafraseo / Sinónimos en Vivo (API)</button>
+    <div id="liveChallengeBox" style="margin-top:10px"></div>
+  </section>
+
+  <!-- 8. PROGRESO INTEGRAL -->
+  <section id="progress" class="card" hidden>
+    <div id="pg"></div>
+  </section>
+</main>
+
+<script src="academy_data.js"></script>
+<script src="pro_modules.js"></script>
+
+<script>
+let store = JSON.parse(localStorage.getItem('ielts_master_7') || '{"lvl":"A1","scores":[],"vocab":{},"customVocab":[],"quiz":{"ok":0,"tot":0},"listen":{"ok":0,"tot":0},"read":{"ok":0,"tot":0},"essays":[],"days":[]}');
+function save() { localStorage.setItem('ielts_master_7', JSON.stringify(store)); }
+function markTodayActive() {
+  const today = new Date().toISOString().slice(0, 10);
+  if (!store.days) store.days = [];
+  if (!store.days.includes(today)) { store.days.push(today); save(); }
+}
+
+const LVL_INFO = {
+  A1: "<b>Nivel A1 (Principiante · Pre-IELTS):</b> Verbos irregulares esenciales, phrasal verbs cotidianos y comprensión básica.",
+  A2: "<b>Nivel A2 (Elemental · Band 3.5–4.0):</b> Rutinas, pasado simple, phrasal verbs frecuentes y conectores de secuencia.",
+  B1: "<b>Nivel B1 (Intermedio · Band 4.5–5.5):</b> Estructuras de opinión, contraste y comprensión de textos informativos.",
+  B2: "<b>Nivel B2 (Intermedio Alto · Band 6.0–6.5):</b> Léxico académico, True/False/Not Given y ensayos estructurados.",
+  C1: "<b>Nivel C1 (Avanzado · Band 7.0–8.0):</b> Precisión léxica avanzada, argumentación crítica y alta fluidez."
+};
+
+function fullDB() { return [...COURSE_DB, ...(store.customVocab || [])]; }
+
+function setLevel(lvl) {
+  store.lvl = lvl; save();
+  ['A1','A2','B1','B2','C1'].forEach(k => document.getElementById('lvl-' + k).classList.toggle('active', k === lvl));
+  document.getElementById('lvlBanner').innerHTML = LVL_INFO[lvl];
+  lastVocab = null; si = 0; qi = 0; wi = 0; li = 0; ri = 0;
+  nextCard(); renderQuiz(); renderListening(); renderReading(); sentShow(); renderWPrompt();
+  if (!document.getElementById('progress').hidden) renderProgress();
+}
+
+function show(id) {
+  document.querySelectorAll('section').forEach(s => s.hidden = s.id !== id);
+  document.querySelectorAll('.tabs button').forEach(b => b.classList.remove('active'));
+  document.getElementById('tab-' + id).classList.add('active');
+  if (id === 'progress') renderProgress();
+  if (id === 'mock') renderMockOverview();
+}
+
+function showSpeakSub(sub) {
+  ['shadow','p1','p2','p3'].forEach(k => {
+    document.getElementById('sub-' + k).hidden = k !== sub;
+    document.getElementById('st-' + k).classList.toggle('active', k === sub);
+  });
+}
+
+function showListenSub(sub) {
+  ['mono','dlg'].forEach(k => {
+    document.getElementById('lsub-' + k).hidden = k !== sub;
+    document.getElementById('lt-' + k).classList.toggle('active', k === sub);
+  });
+}
+
+const days = Math.max(0, Math.ceil((new Date('2027-03-15') - new Date()) / 86400000));
+document.getElementById('countdown').textContent = `Meta IELTS Academic 6.5+ · Faltan ${days} días (15 mar 2027)`;
+
+// 1. LÉXICO
+let cur = null, lastVocab = null, lastLookedUp = null;
+const catNames = { verb: "Verbo Clave", phrasal: "Phrasal Verb", vocab: "Vocabulario / Conector" };
+
+function pick() {
+  const cat = document.getElementById('vcat').value;
+  const db = fullDB();
+  let pool = db.filter(v => v.l === store.lvl && (cat === 'all' || v.c === cat));
+  if (!pool.length) pool = db.filter(v => v.l === store.lvl);
+  if (pool.length > 1 && lastVocab) pool = pool.filter(v => v.p !== lastVocab.p);
+  const w = pool.map(v => {
+    const s = store.vocab[v.p] || { ok: 0, bad: 0 };
+    return Math.max(0.2, 1 + s.bad * 2.5 - s.ok * 0.6);
+  });
+  let r = Math.random() * w.reduce((a, b) => a + b, 0);
+  for (let i = 0; i < pool.length; i++) { r -= w[i]; if (r <= 0) return pool[i]; }
+  return pool[0];
+}
+
+function nextCard() {
+  cur = pick(); lastVocab = cur;
+  const s = store.vocab[cur.p] || { ok: 0, bad: 0 };
+  document.getElementById('vbadge').textContent = `${cur.l} · ${catNames[cur.c] || 'Personalizado'}`;
+  document.getElementById('vstats').textContent = `Dominio: ${s.ok}/2`;
+  document.getElementById('vp').textContent = cur.p;
+  document.getElementById('vm').textContent = '';
+  document.getElementById('vflip').hidden = false;
+  document.getElementById('vans').hidden = true;
+}
+
+function flip() {
+  const forms = cur.f ? `<div style="background:#f1f5f9;padding:6px 10px;border-radius:6px;margin:6px 0;font-size:13px"><b>Formas:</b> ${cur.f}</div>` : '';
+  document.getElementById('vm').innerHTML = `<b>${cur.m}</b>${forms}<div style="margin-top:8px"><i>"${cur.e}"</i></div><button class="sec" style="padding:7px;font-size:13px;margin-top:8px" onclick="speakText(cur.e)">🔊 Escuchar ejemplo</button>`;
+  document.getElementById('vflip').hidden = true;
+  document.getElementById('vans').hidden = false;
+}
+
+function rate(ok) {
+  markTodayActive();
+  const s = store.vocab[cur.p] || { ok: 0, bad: 0 };
+  ok ? s.ok++ : s.bad++;
+  store.vocab[cur.p] = s; save(); nextCard();
+}
+
+async function lookupLiveWord() {
+  const word = document.getElementById('liveWordInput').value.trim();
+  const box = document.getElementById('liveWordResult');
+  if (!word) return;
+  box.innerHTML = 'Consultando diccionario académico en internet...';
+  try {
+    const [dictRes, synRes] = await Promise.all([
+      fetch(`https://api.dictionaryapi.dev/api/v2/entries/en/${encodeURIComponent(word)}`),
+      fetch(`https://api.datamuse.com/words?rel_syn=${encodeURIComponent(word)}&max=6`)
+    ]);
+    const dictData = dictRes.ok ? await dictRes.json() : null;
+    const synData = synRes.ok ? await synRes.json() : [];
+    const def = dictData?.[0]?.meanings?.[0]?.definitions?.[0]?.definition || 'Definición consultada vía sinónimos IELTS.';
+    const ex = dictData?.[0]?.meanings?.[0]?.definitions?.[0]?.example || `Candidates use "${word}" in academic contexts.`;
+    const syns = synData.map(s => s.word).join(', ');
+    lastLookedUp = { l: store.lvl, c: "vocab", p: word, m: def + (syns ? ` (Sinónimos: ${syns})` : ''), e: ex };
+    box.innerHTML = `<div class="cue-box"><b>${word.toUpperCase()}</b><br><b>Definición:</b> ${def}${syns ? `<br><b>Sinónimos:</b> ${syns}` : ''}<div style="display:flex;gap:6px;margin-top:8px"><button class="sec" style="padding:6px;font-size:12px;margin:0" onclick="speakText('${word.replace(/'/g,"")}')">🔊 Escuchar</button><button class="okbtn" style="padding:6px;font-size:12px;margin:0" onclick="saveLookedUpWord()">➕ Guardar en Nivel ${store.lvl}</button></div></div>`;
+  } catch (e) { box.textContent = 'Sin conexión a internet para consultar la API.'; }
+}
+
+function saveLookedUpWord() {
+  if (!lastLookedUp) return;
+  if (!store.customVocab) store.customVocab = [];
+  if (!store.customVocab.some(x => x.p.toLowerCase() === lastLookedUp.p.toLowerCase())) {
+    store.customVocab.push(lastLookedUp); save();
+    alert(`"${lastLookedUp.p}" guardado en el nivel ${store.lvl}.`);
+  } else { alert('Esta palabra ya está en tu mazo.'); }
+}
+
+// 2. GRAMÁTICA
+let qi = 0, qAnswered = false;
+function renderQuiz() {
+  qAnswered = false;
+  const pool = QUIZ_DB.filter(x => x.l === store.lvl);
+  const item = pool[qi % pool.length];
+  document.getElementById('qbadge').textContent = `Nivel ${store.lvl}`;
+  document.getElementById('qscore').textContent = `${store.quiz.ok}/${store.quiz.tot} aciertos`;
+  document.getElementById('qq').textContent = item.q;
+  document.getElementById('qfb').textContent = '';
+  document.getElementById('qnext').hidden = true;
+  const box = document.getElementById('qopts');
+  box.innerHTML = '';
+  item.opts.forEach((opt, idx) => {
+    const btn = document.createElement('button');
+    btn.className = 'opt-btn'; btn.textContent = opt;
+    btn.onclick = () => {
+      if (qAnswered) return; qAnswered = true; markTodayActive(); store.quiz.tot++;
+      if (idx === item.ans) { btn.classList.add('correct'); store.quiz.ok++; document.getElementById('qfb').innerHTML = `✅ <b>¡Correcto!</b> ${item.exp}`; }
+      else { btn.classList.add('wrong'); box.children[item.ans].classList.add('correct'); document.getElementById('qfb').innerHTML = `❌ <b>Incorrecto.</b> ${item.exp}`; }
+      document.getElementById('qscore').textContent = `${store.quiz.ok}/${store.quiz.tot} aciertos`;
+      document.getElementById('qnext').hidden = false; save();
+    };
+    box.appendChild(btn);
+  });
+}
+function nextQuiz() { qi++; renderQuiz(); }
+
+// 3. LISTENING + DIÁLOGOS
+let li = 0, lAnswered = false, dlgIdx = 0, dlgAnswered = false;
+function currentListening() { const pool = LISTENING_DB.filter(x => x.l === store.lvl); return pool[li % pool.length]; }
+function playListening(rate) {
+  const item = currentListening();
+  const u = new SpeechSynthesisUtterance(item.audio);
+  u.lang = document.getElementById('lAccent').value; u.rate = rate;
+  speechSynthesis.cancel(); speechSynthesis.speak(u);
+}
+function renderListening() {
+  lAnswered = false;
+  const item = currentListening();
+  document.getElementById('lQuestion').textContent = item.q;
+  document.getElementById('lFeedback').textContent = '';
+  const box = document.getElementById('lOpts');
+  box.innerHTML = '';
+  item.opts.forEach((opt, idx) => {
+    const btn = document.createElement('button');
+    btn.className = 'opt-btn'; btn.textContent = opt;
+    btn.onclick = () => {
+      if (lAnswered) return; lAnswered = true; markTodayActive(); store.listen.tot++;
+      if (idx === item.ans) { btn.classList.add('correct'); store.listen.ok++; document.getElementById('lFeedback').innerHTML = `✅ <b>¡Correcto!</b> Transcripción: <i>"${item.audio}"</i>`; }
+      else { btn.classList.add('wrong'); box.children[item.ans].classList.add('correct'); document.getElementById('lFeedback').innerHTML = `❌ <b>Correcta:</b> ${item.opts[item.ans]}<br><i>Transcripción: "${item.audio}"</i>`; }
+      save();
+    };
+    box.appendChild(btn);
+  });
+}
+function nextListening() { li++; renderListening(); }
+
+function renderDialogue() {
+  dlgAnswered = false;
+  const item = MULTI_DIALOGUES[dlgIdx % MULTI_DIALOGUES.length];
+  document.getElementById('dlgTitle').textContent = item.title;
+  document.getElementById('dlgQ').textContent = item.q;
+  document.getElementById('dlgFb').textContent = '';
+  const box = document.getElementById('dlgOpts');
+  box.innerHTML = '';
+  item.opts.forEach((opt, idx) => {
+    const btn = document.createElement('button');
+    btn.className = 'opt-btn'; btn.textContent = opt;
+    btn.onclick = () => {
+      if (dlgAnswered) return; dlgAnswered = true; markTodayActive(); store.listen.tot++;
+      const script = item.turns.map(t => `<b>${t.role}:</b> ${t.text}`).join('<br>');
+      if (idx === item.ans) { btn.classList.add('correct'); store.listen.ok++; document.getElementById('dlgFb').innerHTML = `✅ <b>¡Correcto!</b><br><div class="cue-box">${script}</div>`; }
+      else { btn.classList.add('wrong'); box.children[item.ans].classList.add('correct'); document.getElementById('dlgFb').innerHTML = `❌ <b>Incorrecto.</b><br><div class="cue-box">${script}</div>`; }
+      save();
+    };
+    box.appendChild(btn);
+  });
+}
+function nextDialogue() { dlgIdx++; renderDialogue(); }
+
+// 4. READING
+let ri = 0, rAnswered = false;
+function renderReading() {
+  rAnswered = false;
+  const pool = READING_DB.filter(x => x.l === store.lvl);
+  const item = pool[ri % pool.length];
+  document.getElementById('rStats').textContent = `Nivel ${store.lvl} · ${store.read.ok}/${store.read.tot}`;
+  document.getElementById('rPassage').innerHTML = `<b>${item.title}</b><br><br>${item.text}`;
+  document.getElementById('rQ').textContent = item.q;
+  document.getElementById('rFb').textContent = '';
+  const box = document.getElementById('rOpts');
+  box.innerHTML = '';
+  item.opts.forEach((opt, idx) => {
+    const btn = document.createElement('button');
+    btn.className = 'opt-btn'; btn.textContent = opt;
+    btn.onclick = () => {
+      if (rAnswered) return; rAnswered = true; markTodayActive(); store.read.tot++;
+      if (idx === item.ans) { btn.classList.add('correct'); store.read.ok++; document.getElementById('rFb').innerHTML = `✅ <b>¡Correcto!</b> ${item.exp}`; }
+      else { btn.classList.add('wrong'); box.children[item.ans].classList.add('correct'); document.getElementById('rFb').innerHTML = `❌ <b>Incorrecto.</b> ${item.exp}`; }
+      document.getElementById('rStats').textContent = `Nivel ${store.lvl} · ${store.read.ok}/${store.read.tot}`; save();
+    };
+    box.appendChild(btn);
+  });
+}
+function nextReading() { ri++; renderReading(); }
+
+async function fetchLiveAcademicArticle() {
+  const pass = document.getElementById('rPassage');
+  pass.innerHTML = 'Descargando artículo académico en vivo desde Wikipedia...';
+  try {
+    const res = await fetch('https://en.wikipedia.org/api/rest_v1/page/random/summary');
+    const data = await res.json();
+    pass.innerHTML = `<b>${data.title}</b> <span class="badge">Lectura en vivo</span><br><br>${data.extract}`;
+    document.getElementById('rQ').textContent = 'Practica lectura rápida (skimming) y resume la idea principal en voz alta o por escrito.';
+    document.getElementById('rOpts').innerHTML = `<button class="sec" onclick="speakText(\`${(data.extract||'').replace(/`/g,'')}\`)">🔊 Escuchar este texto</button>`;
+  } catch (e) { pass.innerHTML = 'Sin conexión a internet para cargar artículos externos.'; }
+}
+
+// 5. SPEAKING
+let si = 0, p1i = 0, cueIdx = 0, p3i = 0, p2Interval = null;
+function currentSent() { const pool = SENT_DB[store.lvl] || SENT_DB.B2; return pool[si % pool.length]; }
+function sentShow() { document.getElementById('sp').textContent = currentSent(); document.getElementById('res').innerHTML = ''; document.getElementById('mstat').textContent = ''; }
+function sentNext() { si++; sentShow(); }
+function speakText(txt) { const u = new SpeechSynthesisUtterance(txt); u.lang = document.getElementById('accent').value; u.rate = store.lvl === 'A1' || store.lvl === 'A2' ? 0.85 : 0.94; speechSynthesis.cancel(); speechSynthesis.speak(u); }
+
+function listen() {
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if (!SR) { alert('Tu navegador no soporta reconocimiento de voz. Usa Chrome o Safari.'); return; }
+  const r = new SR(); r.lang = document.getElementById('accent').value; r.interimResults = false; r.maxAlternatives = 1;
+  const st = document.getElementById('mstat'), micBtn = document.getElementById('micBtn');
+  st.textContent = 'Escuchando… habla ahora'; micBtn.style.opacity = '0.6';
+  r.onresult = e => { const said = e.results[0][0].transcript; st.textContent = 'Dijiste: "' + said + '"'; evaluate(said); };
+  r.onerror = e => { st.textContent = e.error === 'not-allowed' ? 'Permiso denegado. Activa el micrófono.' : 'No se detectó voz (' + e.error + '). Intenta de nuevo.'; };
+  r.onend = () => { micBtn.style.opacity = '1'; };
+  r.start();
+}
+
+const expand = t => t.toLowerCase().replace(/\bi'd\b/g, 'i would').replace(/\bcan't\b/g, 'cannot').replace(/\bdon't\b/g, 'do not').replace(/\bi'm\b/g, 'i am').replace(/[^a-z ]/g, '').split(/\s+/).filter(Boolean);
+function evaluate(said) {
+  markTodayActive();
+  const targetStr = currentSent(), rawTarget = targetStr.split(/\s+/), normTarget = expand(targetStr), pool = expand(said);
+  let hits = 0;
+  const html = normTarget.map((w, idx) => {
+    const i = pool.indexOf(w), displayWord = rawTarget[idx] || w;
+    if (i >= 0) { pool.splice(i, 1); hits++; return `<span class="word ok">${displayWord}</span>`; }
+    return `<span class="word bad">${displayWord}</span>`;
+  }).join(' ');
+  const pct = Math.round((hits / normTarget.length) * 100);
+  document.getElementById('res').innerHTML = `<p class="big">${pct}%</p>${html}<p class="muted">${pct >= 85 ? '¡Excelente precisión!' : 'Repite las palabras en rojo.'}</p>`;
+  store.scores.push({ d: new Date().toISOString().slice(0, 10), pct }); save();
+}
+
+function renderP1() { document.getElementById('p1Q').textContent = PART1[p1i].q; document.getElementById('p1Tip').innerHTML = `<b>💡 Guía IELTS:</b> ${PART1[p1i].tip}`; }
+function nextP1() { p1i = (p1i + 1) % PART1.length; renderP1(); }
+function renderCue() {
+  const c = CUE_CARDS[cueIdx];
+  document.getElementById('cueCard').innerHTML = `<b>${c.topic}</b><div class="muted" style="margin-top:6px">You should say:</div><ul>${c.points.map(pt => `<li>${pt}</li>`).join('')}</ul>`;
+  clearInterval(p2Interval); document.getElementById('p2Phase').textContent = 'Fase 1: Preparación (1 min)'; document.getElementById('p2Timer').textContent = '01:00'; document.getElementById('p2Timer').style.color = 'var(--primary)';
+}
+function nextCue() { cueIdx = (cueIdx + 1) % CUE_CARDS.length; renderCue(); }
+function runTimer(seconds, label, color, onFinish) {
+  clearInterval(p2Interval); let rem = seconds; document.getElementById('p2Phase').textContent = label; document.getElementById('p2Timer').style.color = color;
+  const update = () => {
+    const m = String(Math.floor(rem / 60)).padStart(2, '0'), s = String(rem % 60).padStart(2, '0');
+    document.getElementById('p2Timer').textContent = `${m}:${s}`;
+    if (rem <= 0) { clearInterval(p2Interval); if (onFinish) onFinish(); }
+    rem--;
+  };
+  update(); p2Interval = setInterval(update, 1000);
+}
+function startPart2Prep() { runTimer(60, '📝 Tomando notas (1 minuto)...', '#1e3a8a', () => { alert('¡Tiempo terminado! Habla durante 2 minutos.'); startPart2Talk(); }); }
+function startPart2Talk() { markTodayActive(); runTimer(120, '🎙️ Hablando (1:30 a 2:00 min)...', '#dc2626', () => { document.getElementById('p2Phase').textContent = '✅ ¡2 minutos completados!'; }); }
+function renderP3() { document.getElementById('p3Q').textContent = PART3[p3i].q; document.getElementById('p3Tip').innerHTML = `<b>💡 Estructura Band 6.5–7.0:</b> ${PART3[p3i].tip}`; }
+function nextP3() { p3i = (p3i + 1) % PART3.length; renderP3(); }
+
+// 6. WRITING + CORRECTOR GRAMATICAL PRO
+let wi = 0, wInterval = null;
+function renderWPrompt() {
+  const isExam = store.lvl === 'B2' || store.lvl === 'C1';
+  const pool = WRITING_DB[store.lvl];
+  document.getElementById('wBadge').textContent = isExam ? `IELTS Writing Task 2 (${store.lvl})` : `Práctica Redacción (${store.lvl})`;
+  document.getElementById('wTimer').textContent = isExam ? '40:00' : '15:00';
+  document.getElementById('wPrompt').textContent = pool[wi % pool.length].p;
+  document.getElementById('wEvalResult').innerHTML = ''; countWords();
+}
+function nextWPrompt() { wi++; renderWPrompt(); clearInterval(wInterval); }
+function startWTimer() {
+  clearInterval(wInterval);
+  const isExam = store.lvl === 'B2' || store.lvl === 'C1';
+  let rem = (isExam ? 40 : 15) * 60;
+  wInterval = setInterval(() => {
+    const m = String(Math.floor(rem / 60)).padStart(2, '0'), s = String(rem % 60).padStart(2, '0');
+    document.getElementById('wTimer').textContent = `${m}:${s}`;
+    if (rem <= 0) { clearInterval(wInterval); alert('¡Tiempo terminado!'); }
+    rem--;
+  }, 1000);
+}
+function countWords() {
+  const isExam = store.lvl === 'B2' || store.lvl === 'C1';
+  const target = isExam ? 250 : (store.lvl === 'B1' ? 120 : 60);
+  const txt = document.getElementById('wText').value.trim();
+  const words = txt ? txt.split(/\s+/).length : 0;
+  const paras = txt ? txt.split(/\n+/).filter(p => p.trim().length > 0).length : 0;
+  const el = document.getElementById('wCount');
+  el.textContent = `Palabras: ${words} / ${target} mín.`;
+  el.style.color = words >= target ? 'var(--ok)' : '#475569';
+  document.getElementById('wPara').textContent = `Párrafos: ${paras}`;
+}
+function evaluateEssay() {
+  const raw = document.getElementById('wText').value.trim();
+  if (!raw) { alert('Escribe primero tu texto para evaluarlo.'); return; }
+  markTodayActive();
+  const words = raw.toLowerCase().replace(/[^a-z\s]/g, '').split(/\s+/).filter(Boolean);
+  const wordCount = words.length, uniqueWords = new Set(words).size, ttr = wordCount ? (uniqueWords / wordCount) : 0;
+  const paras = raw.split(/\n+/).filter(p => p.trim().length > 0).length;
+  const connectors = ['furthermore','moreover','however','consequently','therefore','whereas','although','despite','nevertheless','nonetheless','overall','conclusion','instance','specifically','addition','contrast','extent','undoubtedly'];
+  const academicWords = ['mitigate','exacerbate','foster','curb','allocate','deteriorate','substantial','ubiquitous','disparity','feasible','detrimental','fluctuate','alleviate','proliferate','incentivize','plummet','surge','advocate','hinder','sustainable','inevitable','assess','implement','tackle','account','carry','stem','phase'];
+  const usedConn = connectors.filter(c => raw.toLowerCase().includes(c));
+  const usedAcad = academicWords.filter(a => raw.toLowerCase().includes(a));
+  const grammarIssues = typeof analyzeGrammarPro === 'function' ? analyzeGrammarPro(raw) : [];
+  const isExam = store.lvl === 'B2' || store.lvl === 'C1';
+  const target = isExam ? 250 : (store.lvl === 'B1' ? 120 : 60);
+
+  let band = 4.5;
+  if (wordCount >= target) band += 1.0; else if (wordCount >= target * 0.7) band += 0.5;
+  if (paras >= (isExam ? 4 : 2)) band += 0.5;
+  if (usedConn.length >= 3) band += 0.5;
+  if (usedAcad.length >= 3) band += 0.5;
+  if (ttr >= 0.52 && wordCount >= 100) band += 0.5;
+  band -= Math.min(1.0, grammarIssues.length * 0.25);
+  band = Math.max(3.5, Math.min(8.5, band)).toFixed(1);
+
+  store.essays.push({ d: new Date().toISOString().slice(0, 10), words: wordCount, band }); save();
+  const issuesHtml = grammarIssues.length
+    ? `<div style="margin-top:8px;font-size:13px;color:var(--bad)"><b>Correcciones Gramaticales y Estilo:</b><br>${grammarIssues.join('<br>')}</div>`
+    : `<div style="margin-top:8px;font-size:13px;color:var(--ok)">✅ <b>Gramática limpia:</b> No se detectaron errores frecuentes de concordancia o preposiciones.</div>`;
+
+  document.getElementById('wEvalResult').innerHTML = `
+    <div class="cue-box" style="border-left-color:var(--ok)">
+      <div style="font-size:17px;font-weight:800;color:var(--primary)">Estimación Band Score: ${band} / 9.0</div>
+      <div class="rubric-grid">
+        <div class="rubric-item"><b>Extensión:</b> ${wordCount}/${target} pal. ${wordCount >= target ? '✅' : '⚠️'}</div>
+        <div class="rubric-item"><b>Estructura:</b> ${paras} párrafos ${paras >= (isExam ? 4 : 2) ? '✅' : '⚠️'}</div>
+        <div class="rubric-item"><b>Conectores:</b> ${usedConn.length} detectados</div>
+        <div class="rubric-item"><b>Léxico C1/B2:</b> ${usedAcad.length} términos</div>
+      </div>
+      ${issuesHtml}
+    </div>`;
+}
+function copyEssay() { const txt = document.getElementById('wText').value; if (txt.trim()) { navigator.clipboard.writeText(txt); alert('Texto copiado.'); } }
+
+// 7. SIMULACRO GLOBAL + RETOS EN VIVO
+function pctToBand(pct) {
+  if (pct >= 90) return 8.5;
+  if (pct >= 82) return 7.5;
+  if (pct >= 75) return 7.0;
+  if (pct >= 65) return 6.5;
+  if (pct >= 55) return 6.0;
+  if (pct >= 45) return 5.5;
+  return 5.0;
+}
+function roundIelts(val) {
+  const floor = Math.floor(val), dec = val - floor;
+  if (dec < 0.25) return floor.toFixed(1);
+  if (dec < 0.75) return (floor + 0.5).toFixed(1);
+  return (floor + 1.0).toFixed(1);
+}
+function renderMockOverview() {
+  const lPct = store.listen.tot ? Math.round((store.listen.ok / store.listen.tot) * 100) : 0;
+  const rPct = store.read.tot ? Math.round((store.read.ok / store.read.tot) * 100) : 0;
+  const sPct = store.scores.length ? Math.round(store.scores.reduce((a, b) => a + b.pct, 0) / store.scores.length) : 0;
+  const wBand = store.essays.length ? parseFloat(store.essays[store.essays.length - 1].band) : 0;
+  document.getElementById('mockSummary').innerHTML = `
+    <div class="rubric-grid" style="margin-bottom:10px">
+      <div class="rubric-item">🎧 <b>Listening:</b> ${store.listen.tot ? pctToBand(lPct) : 'Pendiente'} (${lPct}%)</div>
+      <div class="rubric-item">📖 <b>Reading:</b> ${store.read.tot ? pctToBand(rPct) : 'Pendiente'} (${rPct}%)</div>
+      <div class="rubric-item">✍️ <b>Writing:</b> ${wBand ? wBand.toFixed(1) : 'Pendiente'}</div>
+      <div class="rubric-item">🗣️ <b>Speaking:</b> ${store.scores.length ? pctToBand(sPct) : 'Pendiente'} (${sPct}%)</div>
+    </div>`;
+}
+function calculateOfficialBand() {
+  const lBand = store.listen.tot ? pctToBand((store.listen.ok / store.listen.tot) * 100) : 5.5;
+  const rBand = store.read.tot ? pctToBand((store.read.ok / store.read.tot) * 100) : 5.5;
+  const sBand = store.scores.length ? pctToBand(store.scores.reduce((a, b) => a + b.pct, 0) / store.scores.length) : 5.5;
+  const wBand = store.essays.length ? parseFloat(store.essays[store.essays.length - 1].band) : 5.5;
+  const overall = roundIelts((lBand + rBand + wBand + sBand) / 4);
+  document.getElementById('mockResult').innerHTML = `
+    <div class="cue-box" style="border-left-color:var(--brand);text-align:center">
+      <div class="muted">Overall IELTS Academic Band Score Estimado</div>
+      <div style="font-size:34px;font-weight:900;color:var(--primary);margin:4px 0">${overall} / 9.0</div>
+      <div class="muted">L: ${lBand} · R: ${rBand} · W: ${wBand} · S: ${sBand}</div>
+    </div>`;
+}
+
+async function fetchLiveWordChallenge() {
+  const box = document.getElementById('liveChallengeBox');
+  const seeds = ['mitigate','substantial','foster','deteriorate','ubiquitous','feasible','alleviate','curb','fluctuate','advocate'];
+  const targetWord = seeds[Math.floor(Math.random() * seeds.length)];
+  box.innerHTML = 'Generando ejercicio dinámico desde internet...';
+  try {
+    const res = await fetch(`https://api.datamuse.com/words?rel_syn=${targetWord}&max=5`);
+    const syns = await res.json();
+    if (!syns.length) throw new Error();
+    const correctSyn = syns[0].word;
+    const distractors = ['postpone','exaggerate','neglect','contradict','diminish'].filter(d => d !== correctSyn).slice(0, 3);
+    const options = [correctSyn, ...distractors].sort(() => Math.random() - 0.5);
+    let html = `<div class="cue-box"><b>Reto en vivo:</b> Selecciona un sinónimo académico para <b>"${targetWord}"</b>:</div>`;
+    options.forEach(opt => {
+      html += `<button class="opt-btn" onclick="this.classList.add('${opt === correctSyn ? 'correct' : 'wrong'}')">${opt}</button>`;
+    });
+    box.innerHTML = html;
+  } catch (e) { box.innerHTML = '<span class="muted">Requiere conexión a internet para generar retos en vivo.</span>'; }
+}
+
+// 8. PROGRESO
+function renderProgress() {
+  const levels = ['A1','A2','B1','B2','C1'];
+  const db = fullDB();
+  let barsHtml = '', totalMastered = 0;
+  levels.forEach(l => {
+    const items = db.filter(x => x.l === l);
+    const done = items.filter(x => (store.vocab[x.p]?.ok || 0) >= 2).length;
+    totalMastered += done;
+    const pct = items.length ? Math.round((done / items.length) * 100) : 0;
+    barsHtml += `<div style="display:flex;justify-content:space-between;font-size:13px;font-weight:600"><span>Nivel ${l}</span><span>${done}/${items.length} (${pct}%)</span></div><div class="prog-track"><div class="prog-fill" style="width:${pct}%"></div></div>`;
+  });
+  const s = store.scores;
+  const avgSpeak = s.length ? Math.round(s.reduce((a, b) => a + b.pct, 0) / s.length) : 0;
+  const qPct = store.quiz.tot ? Math.round((store.quiz.ok / store.quiz.tot) * 100) : 0;
+  const lPct = store.listen.tot ? Math.round((store.listen.ok / store.listen.tot) * 100) : 0;
+  const rPct = store.read.tot ? Math.round((store.read.ok / store.read.tot) * 100) : 0;
+  const lastBand = store.essays.length ? store.essays[store.essays.length - 1].band : 'Sin evaluar';
+  const activeDays = (store.days || []).length;
+
+  document.getElementById('pg').innerHTML = `
+    <p class="big" style="margin-top:0">Panel Integral IELTS (A1 ➔ C1)</p>
+    <div class="cue-box" style="margin-top:0">🔥 <b>Días de estudio acumulados:</b> ${activeDays} días</div>
+    ${barsHtml}
+    <div class="rubric-grid" style="margin-bottom:12px">
+      <div class="rubric-item">🧠 <b>Léxico:</b> ${totalMastered}/${db.length}</div>
+      <div class="rubric-item">📝 <b>Gramática:</b> ${qPct}% (${store.quiz.ok}/${store.quiz.tot})</div>
+      <div class="rubric-item">🎧 <b>Listening:</b> ${lPct}% (${store.listen.ok}/${store.listen.tot})</div>
+      <div class="rubric-item">📖 <b>Reading:</b> ${rPct}% (${store.read.ok}/${store.read.tot})</div>
+      <div class="rubric-item">🗣️ <b>Speaking:</b> ${avgSpeak}% (${s.length} pr.)</div>
+      <div class="rubric-item">✍️ <b>Último Essay:</b> Band ${lastBand}</div>
+    </div>
+    <div style="display:flex;gap:8px">
+      <button class="sec" onclick="exportData()">📤 Exportar</button>
+      <button class="sec" onclick="importData()">📥 Importar</button>
+    </div>
+    <button class="warn" style="margin-top:10px" onclick="if(confirm('¿Reiniciar todo el progreso?')){localStorage.removeItem('ielts_master_7');location.reload()}">Reiniciar datos</button>
+  `;
+}
+
+function exportData() {
+  const code = btoa(JSON.stringify(store));
+  navigator.clipboard.writeText(code).then(() => alert('Código copiado.')).catch(() => prompt('Copia este código:', code));
+}
+function importData() {
+  const code = prompt('Pega tu código de respaldo:');
+  if (!code) return;
+  try {
+    const parsed = JSON.parse(atob(code.trim()));
+    if (parsed && typeof parsed === 'object') { store = parsed; save(); setLevel(store.lvl || 'A1'); alert('Progreso restaurado.'); }
+  } catch (e) { alert('Código inválido.'); }
+}
+
+if ('serviceWorker' in navigator) { navigator.serviceWorker.register('sw.js').catch(() => {}); }
+
+setLevel(store.lvl || 'A1');
+renderDialogue(); renderP1(); renderCue(); renderP3(); show('vocab');
+</script>
+</body>
+</html>
